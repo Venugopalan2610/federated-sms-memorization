@@ -252,7 +252,7 @@ The separately normalized loss leaks like the pooled one. At $\lambda = 1$ it is
 \subsection{Account numbers}
 \label{sec:accounts}
 
-Account numbers behave differently from incidental payee IDs, because they appear in the input \emph{and} in the target answer. Mean account exposure stays close to chance in every run (1.36--1.90 bits against a maximum of 6.66), and at most 3 of 100 accounts rank first in any run, against about 1 expected by chance. The one measurable increase is SMS + answer loss at rank 64 ($+0.54$ bits over the untrained model, paired Wilcoxon $p = 0.007$). This matches \citet{schwarzschild2026unmasking}: when the training target can be produced by copying from the visible input, the model learns to copy rather than to memorize. We find the same in federated training, and find that training on the SMS text weakens it.
+Account numbers behave differently from incidental payee IDs, because they appear in the input \emph{and} in the target answer. In the 20-round FunctionGemma runs on the original data, mean account exposure stays close to chance (1.36--1.90 bits against a maximum of 6.66), and at most 3 of 100 accounts rank first in any run, against about 1 expected by chance. The one measurable increase among them is SMS + answer loss at rank 64 ($+0.54$ bits over the untrained model, paired Wilcoxon $p = 0.007$). Training on the message for longer, with a larger model or on the realistic data raises it further: 2.14 bits after 60 rounds, 1.99 bits for Gemma 3 1B (5 of 100 ranked first) and 2.21 bits with realistic templates (5 of 100 ranked first). Answer-only runs stay at 1.36--1.60 bits in every setting we tested. This matches \citet{schwarzschild2026unmasking}: when the training target can be produced by copying from the visible input, the model learns to copy rather than to memorize. We find the same in federated training, and find that training on the SMS text weakens it.
 
 \subsection{Clipping and small-cohort DP noise}
 \label{sec:defences}
@@ -306,6 +306,7 @@ To check that the result is not specific to one small model, we repeated the ran
 \small
 \caption{Gemma 3 1B, LoRA rank 16, canary set 1. $\Delta$: paired difference from the untrained Gemma 3 1B on the same canaries. Unseen-format accuracy is not directly comparable with FunctionGemma (different answer format).}
 \label{tab:gemma1b}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lcccccc}
 \toprule
 Run & Exposure (bits) & $\Delta$ vs.\ untrained & 1st & $k$=8 & Accounts & Unseen EM \\
@@ -425,7 +426,7 @@ Population $N$ & Users/round $m$ & $z$ & 20 & 500 & 2,000 & 5,000 \\
   \item \textbf{Two model sizes} (270M and 1B), both small and from one model family. The 1B runs use a plain-text answer format and a GPU instead of the laptop, so their accuracy is not directly comparable with the 270M runs, and we ran only the rank-16 pair at 1B.
   \item \textbf{Attack and loss are aligned.} Our canary attack asks the model to continue the message text, which is exactly what answer-only training never trains. So the result shows that answer-only training does not raise the probability of generating the secret after its context; it does not show that the adapter stores no information about it. Our membership test (Section~\ref{sec:other-attacks}) uses an imperfectly matched non-member set; probing the adapter's representations, or attacks that coax the secret into the function call's fields, are untested.
   \item \textbf{Canary density.} The 48 canaries occupy 960 of 5,484 training messages (17.5\%), far denser than real secrets. The low-dose control (256 messages, 4.7\%) behaved the same for single-user canaries, but we did not vary density systematically.
-  \item \textbf{One attack.} Exposure under our prefix attack is a lower bound on leakage, and stronger attacks could find more. We assume an adversary with white-box access to the final global model only; the server, which sees individual updates, is out of scope (Section~\ref{sec:threat}).
+  \item \textbf{Limited attack suite.} We use three attacks: canary exposure, free generation and loss-threshold membership inference. All three give lower bounds on leakage, and stronger attacks could find more. We assume an adversary with white-box access to the final global model only; the server, which sees individual updates, is out of scope (Section~\ref{sec:threat}).
   \item \textbf{Mixed-dose design.} Canaries of every $(k, r)$ cell are trained together. A low-dose-only control (Section~\ref{sec:grid}) found no inflation of single-user exposure at rank 64, but we ran it for one configuration only, and with 16 canaries per repetition level the $r = 1$ and $r = 5$ comparisons are underpowered.
   \item \textbf{Short training.} Most runs use 20 rounds at 10 users per round, so each user takes part about twice. At 60 rounds (rank 16 only), leakage roughly doubled under SMS + answer loss and stayed at the untrained level under answer-only loss; real deployments would run far longer.
   \item \textbf{No formal DP guarantee} for our noise levels. The defence runs are empirical, and we have not separated the effect of noise from the effect of smaller updates~\citep{matchedupdates2026}.
@@ -449,7 +450,7 @@ Code: \url{https://github.com/Venugopalan2610/federated-sms-memorization}. Synth
 \begin{table}[h]
 \centering
 \small
-\caption{Real SMS (300 messages, one inbox): accuracy of the transaction decision over all 300 messages, and of each field over the 188 transactions. A field is correct if it matches the label, including correctly leaving out a field the message does not give. FunctionGemma-270M.}
+\caption{Real SMS (300 messages, one inbox): accuracy of the transaction decision over all 300 messages, and of each field over the 188 transactions. A field is correct if it matches the label, including correctly leaving out a field the message does not give. FunctionGemma-270M. The last two rows are the realistic-template runs of Table~\ref{tab:realistic}.}
 \begin{tabular}{lcccccc}
 \toprule
 Run & Decision & Account & Amount & Balance & Merchant & Type \\
@@ -464,6 +465,9 @@ SMS weight 0.1, rank 64 & 80.0 & 64.9 & 94.7 & 97.9 & 19.1 & 62.2 \\
 SMS + answer, rank 16, + clipping & 72.0 & 41.5 & 97.9 & 95.2 & 14.4 & 63.8 \\
 \quad + noise $z$=0.005 & 72.0 & 51.6 & 97.9 & 95.7 & 14.4 & 63.3 \\
 \quad + noise $z$=0.02 & 72.0 & 50.5 & 94.2 & 96.3 & 16.0 & 60.1 \\
+\midrule
+Realistic, answer, rank 64 & 78.3 & 79.8 & 73.9 & 93.1 & 38.8 & 60.6 \\
+Realistic, SMS + answer, rank 64 & 77.7 & 66.5 & 91.5 & 95.7 & 34.0 & 64.9 \\
 \bottomrule
 \end{tabular}
 \end{table}

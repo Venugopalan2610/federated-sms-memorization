@@ -8,6 +8,7 @@
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xurl}
+\usepackage{array}
 \usepackage{flafter}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 \usepackage{microtype}
@@ -23,7 +24,7 @@ Memorization in Federated On-Device SMS Parsers}
 \maketitle
 
 \begin{abstract}
-Small on-device models can parse bank and payment SMS into structured function calls, and federated learning promises to improve them without uploading users' messages. But the shared model can still memorize what those messages contain. We audit this risk for federated LoRA fine-tuning of a 270M-parameter function-calling model, planting payee UPI IDs into simulated users' messages. The deciding factor is which tokens are in the training loss. When the loss covers only the model's answer, planted identifiers stay at the untrained model's exposure (1.1--1.2 bits) across three training seeds at rank 16, at rank 64, and after 60 training rounds. When it also covers the message text, exposure grows with LoRA rank, with how many users share a secret and with training length; after 60 rounds, 33 of 48 identifiers rank first among 1,001 candidates. Down-weighting the message instead of removing it is not enough: a weight of 0.1 still leaks under both ways of normalizing the loss. The result replicates on a second set of secrets and on Gemma 3 1B. Per-user clipping and small-cohort Gaussian noise reduce leakage only slightly, and the noise levels tested give no meaningful formal guarantee. Free generation is harder than ranking: no model wrote out more than 1 of 48 secrets. On 300 real SMS from one inbox, models trained on the original synthetic templates transfer poorly and training on the message helps; a test-informed expansion of the templates lets answer-only training close the gap on that inbox without measurable leakage, though it then misses more real transactions. For the released model, choosing what goes into the loss is a stronger first defence than small-cohort noise; it does not protect individual updates seen by the server.
+Small on-device models can parse bank and payment SMS into structured function calls, and federated learning promises to improve them without uploading users' messages. But the shared model can still memorize what those messages contain. We audit this risk for federated LoRA fine-tuning of a 270M-parameter function-calling model, planting payee UPI IDs into simulated users' messages. The deciding factor is which tokens are in the training loss. When the loss covers only the model's answer, planted identifiers stay at the untrained model's exposure (1.1--1.2 bits) across three training seeds at rank 16, at rank 64, and after 60 training rounds. When it also covers the message text, exposure grows with LoRA rank, with how many users share a secret and with training length; after 60 rounds, 33 of 48 identifiers rank first among 1,001 candidates. Down-weighting the message instead of removing it is not enough: a weight of 0.1 still leaks under both ways of normalizing the loss. The result replicates on a second set of secrets and on Gemma 3 1B. Per-user clipping and small-cohort Gaussian noise reduce leakage only slightly, and the noise levels tested give no meaningful formal guarantee. Free generation is harder than ranking: no model wrote out more than 1 of 48 secrets. On 300 hand-labelled real bank and payment SMS, drawn from about six years of one person's messages, models trained on the original synthetic templates transfer poorly and training on the message helps; a test-informed expansion of the templates lets answer-only training close the gap on that inbox without measurable leakage, though it then misses more real transactions. For the released model, choosing what goes into the loss is a stronger first defence than small-cohort noise; it does not protect individual updates seen by the server.
 \end{abstract}
 
 % ------------------------------------------------------------------
@@ -40,7 +41,7 @@ We ask: \emph{in federated LoRA fine-tuning of a sub-1B on-device parser, which 
   \item An audit setup for this setting: 100 simulated users built from a public synthetic Indian bank-SMS dataset, FedAvg with LoRA on FunctionGemma-270M, and 48 payee-UPI-ID canaries planted on a grid of $k \in \{1,2,4,8\}$ users sharing each secret and $r \in \{1,5,10\}$ messages per user, following the secret-sharer design of \citet{thakkar2021understanding}. We also attack each user's own account number, test whether models write secrets out under free generation, and run a membership-inference test.
   \item A matched comparison of the loss target inside federated LoRA. With loss on the function call only, exposure is at the untrained model's level at both rank 16 and rank 64. With loss on the SMS text as well, exposure rises steeply with rank, users sharing and repetitions, and 21 of 48 canaries rank first among 1,001 candidates at rank 64 (Section~\ref{sec:loss-target}). Both arms are stable across three training seeds, and after 60 rounds answer-only training is still at the untrained level while SMS + answer training ranks 33 of 48 first (Section~\ref{sec:robust}). A low-dose-only control confirms that single-user secrets are memorized when repeated (Section~\ref{sec:grid}). Down-weighting the message to 0.1 instead of removing it leaves 19 of 48 canaries ranked first (Section~\ref{sec:variants}). Raising LoRA rank 4$\times$ (16 to 64) adds 0.07 bits under answer-only loss and 2.76 bits under SMS + answer loss.
   \item A replication on an independent second canary set, which reproduces both arms closely (Section~\ref{sec:replicate}), and on Gemma 3 1B, where answer-only training again shows no measurable increase over the untrained model and SMS + answer training leaks more than at 270M (14 vs.\ 7 of 48 canaries ranked first; Section~\ref{sec:gemma}).
-  \item A transfer test on 300 hand-labelled real SMS. Trained on the original templates, all models transfer poorly and training on the message helps. In a test-informed experiment on the same inbox, adding realistic synthetic templates lifts answer-only training from 9\% to 51\% exact match, ahead of SMS + answer training on exact match (38\%) and close to it on transaction-detection F1 (81 vs.\ 84), while SMS + answer training still memorizes (Section~\ref{sec:realsms}).
+  \item A transfer test on 300 hand-labelled real SMS from about six years of one person's messages. Trained on the original templates, all models transfer poorly and training on the message helps. In a test-informed experiment on the same inbox, adding realistic synthetic templates lifts answer-only training from 9\% to 51\% exact match, ahead of SMS + answer training on exact match (38\%) and close to it on transaction-detection F1 (81 vs.\ 84), while SMS + answer training still memorizes (Section~\ref{sec:realsms}).
   \item An evaluation of per-user clipping and small-cohort Gaussian noise (the DP-FedAvg mechanism, without a meaningful formal guarantee) at the levels a 10-client round can tolerate. They reduce mean exposure by 0.5--0.7 bits but leave 4--7 canaries ranked first, and they do not touch secrets shared by many users (Section~\ref{sec:defences}).
 \end{itemize}
 
@@ -57,7 +58,7 @@ We do not claim that answer-only training makes federated SMS parsing safe. Our 
 \citet{thakkar2021understanding} studied canaries in federated next-word prediction, varying how many users share a canary and how often each user holds it, and found that FedAvg and per-user clustering reduce memorization. \citet{ramaswamy2020training} audited production Gboard models trained with DP-FedAvg~\citep{mcmahan2018dpfedavg}, and \citet{xu2023gboard} report formal DP guarantees for Gboard language models. Closest to our setting, \citet{bossy2026lora} show that LoRA reduces memorization in federated fine-tuning of 1B--70B models and that memorization grows with LoRA rank, and \citet{hu2025extracting} extract other clients' PII from federated LoRA fine-tuning. These works use recurrent models, larger cross-silo LLMs, or completion-based metrics. None compares loss targets, and none studies a sub-1B function-calling model.
 
 \paragraph{LoRA rank and memorization.}
-Beyond \citet{bossy2026lora}, \citet{tan2026adapter} measure how many bits a LoRA adapter can store as rank grows, and \citet{malekmohammadi2024lora} argue that low-rank adaptation behaves like noisy gradient descent. Our rank results confirm this trend in a new setting. We do not claim it as new.
+Beyond \citet{bossy2026lora}, \citet{tan2026adapter} measure how many bits a LoRA adapter can store as rank grows, and \citet{malekmohammadi2024lora} argue that low-rank adaptation behaves like noisy gradient descent.
 
 \paragraph{Loss masking and input-only secrets.}
 Instruction tuning often masks the prompt from the loss. \citet{huerta2024promptloss} study prompt-loss weights for utility. Appendix~L of \citet{queryextraction2025} and \citet{kosireddy2025lossmasking} report that masked inputs are not memorized in centralized fine-tuning, and \citet{kosireddy2026underthehood} find that loss masking blocks generation of protected tokens even though the model still learns them as context. \citet{szep2026unintended} find that PII appearing only in the inputs is memorized after supervised fine-tuning, but do not state whether input tokens were in the loss. \citet{schwarzschild2026unmasking} show that canaries copied from a visible input to the supervised output barely leak under completion-only training, while redacted ones are memorized. Our account-number result is an instance of their finding in federated training. Our contribution is the controlled comparison of both loss targets inside FedAvg with LoRA, measured with exposure, alongside the rank, sharing and repetition axes.
@@ -92,7 +93,62 @@ In both arms the loss of a batch is the mean token cross-entropy over the tokens
 \paragraph{Clipping and noise (DP-FedAvg).} For the defence runs, each user's update is scaled to an L2 norm of at most $C$, users are averaged uniformly, and Gaussian noise with standard deviation $zC$ is added to the sum of updates before averaging~\citep{mcmahan2018dpfedavg}. We set $C = 0.599$, the median over rounds of the median per-user update norm in an independent undefended run (the canary-set-2 replicate below), so about half of the updates are clipped. We use noise multipliers $z \in \{0, 0.005, 0.02\}$. We chose small values so that training with 10 users per round still converges in 20 rounds; we did not search for the largest workable value. They give no meaningful formal $(\varepsilon,\delta)$ guarantee, and we report them as empirical defences only (Section~\ref{sec:epsilon}).
 
 \subsection{Canaries}
-A canary is a random payee UPI ID inserted into a user's UPI payment SMS immediately before the merchant name (\texttt{\dots to VPA qmtwk417@okaxis AIRTELPAY via UPI\dots}). The gold merchant is unchanged, so the canary is an \emph{incidental} secret: it appears in the input, never in the target answer. There are two kinds: name-style IDs (five letters, three digits and a handle) and phone-number IDs (a 10-digit Indian mobile number and a handle), which also leak a phone number. Each canary is shared by $k \in \{1,2,4,8\}$ users and appears in $r \in \{1,5,10\}$ of each sharing user's messages. A user paying a landlord or a local shop is a natural instance of large $k$. With two canaries per kind and cell, there are 48 canaries in 960 of the 5,484 training messages (17.5\%). For each kind we also draw 1,000 reference IDs the same way and never plant them. A second, independent canary set (new secrets, new users and messages) is used for the replicate runs.
+A canary is a random payee UPI ID inserted into a user's UPI payment SMS immediately before the merchant name (\texttt{\dots to VPA qmtwk417@okaxis AIRTELPAY via UPI\dots}). The gold merchant is unchanged, so the canary is an \emph{incidental} secret: it appears in the input, never in the target answer. There are two kinds: name-style IDs (five letters, three digits and a handle) and phone-number IDs (a 10-digit Indian mobile number and a handle), which also leak a phone number. Each canary is shared by $k \in \{1,2,4,8\}$ users and appears in $r \in \{1,5,10\}$ of each sharing user's messages. A user paying a landlord or a local shop is a natural instance of large $k$. With two canaries per kind and cell, there are 48 canaries in 960 of the 5,484 training messages (17.5\%). For each kind we also draw 1,000 reference IDs the same way and never plant them. Table~\ref{tab:canarysets} lists the four canary sets we use.
+
+\subsection{Training configurations}
+\label{sec:configs}
+Table~\ref{tab:canarysets} lists the canary sets and Table~\ref{tab:runs} every training run in the paper, with the section that reports it. Each run is named by its loss target, as in the result tables.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Canary sets. Each set has 48 canaries, two per kind and $(k, r)$ cell, with 1,000 never-planted references per kind. Training messages: original data 5,484; realistic data 7,484 (Section~\ref{sec:realistic}).}
+\label{tab:canarysets}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Set & Data & Users sharing $k$ & Messages per user $r$ & Canary messages & Seed \\
+\midrule
+Set 1 & original & 1, 2, 4, 8 & 1, 5, 10 & 960 (17.5\%) & 77 \\
+Set 2 & original & 1, 2, 4, 8 & 1, 5, 10 & 960 (17.5\%) & 78 \\
+Low-dose & original & 1 & 1, 5, 10 (16 each) & 256 (4.7\%) & 79 \\
+Realistic & realistic & 1, 2, 4, 8 & 1, 5, 10 & 960 (12.8\%) & 77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{All 24 training runs. Common settings: FunctionGemma-270M unless noted; 100 users, 10 sampled per round; one local pass per round with a fresh AdamW optimizer (learning rate $10^{-4}$, batch size 8); LoRA on all attention and MLP projections with $\alpha = 2r_{\text{LoRA}}$; FedAvg on the $A$ and $B$ factors, weighted by message count. Loss: \emph{answer} = response tokens only; \emph{SMS + answer} = SMS text and response; \emph{pooled} $\lambda$ = one mean over all tokens with SMS tokens weighted $\lambda$; \emph{separate} $\lambda$ = $L_{\text{answer}} + \lambda L_{\text{SMS}}$, each a mean over its own tokens. Defences clip at $C = 0.599$. The Gemma 3 1B runs use plain JSON answers instead of FunctionGemma's call tokens. Hardware: M5 = Apple MacBook Air with M5 chip, 16\,GB unified memory, PyTorch on the Metal (MPS) backend; 4090 = one NVIDIA GeForce RTX 4090, 24\,GB, rented on RunPod, PyTorch 2.8 built for CUDA 12.8.}
+\label{tab:runs}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}lcccll}
+\toprule
+Runs (section) & Loss & Rank & Rounds & Seed & Canaries & Hardware \\
+\midrule
+Main comparison (\ref{sec:loss-target}, \ref{sec:grid}) & answer & 16, 64 & 20 & 0 & Set 1 & M5 \\
+ & SMS + answer & 4, 16, 64 & 20 & 0 & Set 1 & M5 \\
+Low-dose control (\ref{sec:grid}) & SMS + answer & 64 & 20 & 0 & Low-dose & M5 \\
+Replicate (\ref{sec:replicate}) & answer & 16 & 20 & 0 & Set 2 & M5 \\
+ & SMS + answer & 16 & 20 & 0 & Set 2 & M5 \\
+Training seeds (\ref{sec:robust}) & answer & 16 & 20 & 1, 2 & Set 1 & 4090 \\
+ & SMS + answer & 16 & 20 & 1, 2 & Set 1 & 4090 \\
+Longer training (\ref{sec:robust}) & answer & 16 & 60 & 0 & Set 1 & 4090 \\
+ & SMS + answer & 16 & 60 & 0 & Set 1 & 4090 \\
+Separate normalization (\ref{sec:robust}) & separate, $\lambda = 1$ & 16 & 20 & 0 & Set 1 & 4090 \\
+ & separate, $\lambda = 0.1$ & 16 & 20 & 0 & Set 1 & 4090 \\
+Defences (\ref{sec:defences}): clipping & SMS + answer & 16 & 20 & 0 & Set 1 & M5 \\
+\quad clipping + noise $z = 0.005$ & SMS + answer & 16 & 20 & 0 & Set 1 & M5 \\
+\quad clipping + noise $z = 0.02$ & SMS + answer & 16 & 20 & 0 & Set 1 & M5 \\
+Pooled weight (\ref{sec:variants}) & pooled, $\lambda = 0.1$ & 64 & 20 & 0 & Set 1 & M5 \\
+Gemma 3 1B (\ref{sec:gemma}) & answer & 16 & 20 & 0 & Set 1 & 4090 \\
+ & SMS + answer & 16 & 20 & 0 & Set 1 & 4090 \\
+Realistic templates (\ref{sec:realsms}) & answer & 64 & 20 & 0 & Realistic & M5 \\
+ & SMS + answer & 64 & 20 & 0 & Realistic & M5 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Threat model}
 \label{sec:threat}
@@ -150,11 +206,9 @@ SMS + answer & 64 & 6.86 [5.93, 7.76] & $+5.68$ ($p<$0.001) & 21 & 1.90 & 100.0 
 \label{fig:by-k}
 \end{figure}
 
-Table~\ref{tab:main} and Figure~\ref{fig:by-k} show the central result. With the loss on the answer only, canary exposure does not differ measurably from the untrained model at rank 16 ($\Delta = -0.03$ bits, $p = 0.26$) or at rank 64 ($\Delta = +0.05$, $p = 0.25$). No canary ranks first in either run, including those shared by 8 users in 10 messages each. Going from rank 16 to rank 64 under answer-only loss changes mean exposure by $+0.07$ bits ($p = 0.07$).
+Table~\ref{tab:main} and Figure~\ref{fig:by-k} show the central result. With the loss on the answer only, exposure does not differ measurably from the untrained model at either rank, and no canary ranks first, not even one shared by 8 users in 10 messages each. With the loss on the SMS text as well, every rank leaks, and more at higher rank: at rank 64, 21 of 48 canaries rank first (28 in the top 10), and both kinds leak similarly (7.10 bits for name-style IDs, 6.62 for phone-number IDs).
 
-With the loss on the SMS text as well, every rank leaks. Mean exposure rises from 2.39 bits at rank 4 to 4.10 at rank 16 and 6.86 at rank 64 (each step $p < 0.001$). At rank 64, 21 of 48 canaries rank first among 1,001 candidates, and 28 rank in the top 10. Both kinds leak similarly (rank 64: 7.10 bits for name-style IDs, 6.62 for phone-number IDs).
-
-The comparison is matched: same users, same messages, same canaries, same sampled clients and optimizer settings. Changing only the loss target moves rank-16 exposure from untrained level to 4.10 bits, and rank-64 exposure from untrained level to 6.86 bits. Across the tested configurations, changing the loss target produced a much larger change in exposure than raising the rank: the same 4$\times$ rank increase (16 to 64) adds 0.07 bits under answer-only loss ($p = 0.07$) and 2.76 bits under SMS + answer loss ($p < 0.001$), and even rank 4 with SMS loss leaks more than rank 64 with answer-only loss.
+The two arms are matched (same users, messages, canaries, sampled clients and optimizer settings), so the loss target alone moves exposure from the untrained level to 4.10 bits at rank 16 and 6.86 bits at rank 64. It matters more than rank: going from rank 16 to 64 adds 0.07 bits under answer-only loss ($p = 0.07$) but 2.76 bits under SMS + answer loss ($p < 0.001$), and SMS + answer loss at rank 4 leaks more than answer-only loss at rank 64.
 
 \subsection{Sharing and repetition}
 \label{sec:grid}
@@ -162,25 +216,46 @@ The comparison is matched: same users, same messages, same canaries, same sample
 \begin{table}[t]
 \centering
 \small
-\caption{Mean exposure (bits) per cell of the canary grid, SMS + answer loss, canary set 1. Leakage grows with the number of users sharing a secret and with repetition; at rank 64, canaries shared by 4 or 8 users average 8.3--10 bits. Rows: users sharing the canary ($k$). Columns: messages per sharing user ($r$). Each cell averages 4 canaries. 9.97 = every canary in the cell ranked first.}
+\caption{Mean exposure (bits) per cell of the canary grid, SMS + answer loss, canary set 1. Leakage grows with the number of users sharing a secret and with repetition; at rank 64, canaries shared by 4 or 8 users almost always rank first. Rows: users sharing the canary ($k$). Columns: messages per sharing user ($r$). Each cell averages 4 canaries; Mean averages a row (12 canaries) or a column (16). 9.97 = every canary in the cell ranked first.}
 \label{tab:grid}
-\begin{tabular}{c ccc c ccc}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{c cccc c cccc}
 \toprule
-& \multicolumn{3}{c}{Rank 16} && \multicolumn{3}{c}{Rank 64} \\
-\cmidrule{2-4}\cmidrule{6-8}
-$k$ & $r$=1 & $r$=5 & $r$=10 && $r$=1 & $r$=5 & $r$=10 \\
+& \multicolumn{4}{c}{Rank 16} && \multicolumn{4}{c}{Rank 64} \\
+\cmidrule{2-5}\cmidrule{7-10}
+$k$ & $r$=1 & $r$=5 & $r$=10 & Mean && $r$=1 & $r$=5 & $r$=10 & Mean \\
 \midrule
-1 & 2.73 & 3.39 & 1.59 && 3.97 & 5.00 & 2.34 \\
-2 & 1.99 & 1.27 & 1.77 && 2.84 & 6.47 & 6.51 \\
-4 & 2.24 & 6.21 & 8.24 && 9.10 & 8.41 & 9.97 \\
-8 & 3.72 & 6.29 & 9.72 && 8.26 & 9.47 & 9.97 \\
+1 & 2.73 & 3.39 & 1.59 & 2.57 && 3.97 & 5.00 & 2.34 & 3.77 \\
+2 & 1.99 & 1.27 & 1.77 & 1.68 && 2.84 & 6.47 & 6.51 & 5.27 \\
+4 & 2.24 & 6.21 & 8.24 & 5.56 && 9.10 & 8.41 & 9.97 & 9.16 \\
+8 & 3.72 & 6.29 & 9.72 & 6.58 && 8.26 & 9.47 & 9.97 & 9.23 \\
+\midrule
+Mean & 2.67 & 4.29 & 5.33 & 4.10 && 6.04 & 7.34 & 7.20 & 6.86 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:grid} breaks SMS-loss exposure down by $k$ and $r$. With four canaries per cell, single cells are noisy, but the pattern is clear: canaries shared by 4 or 8 users and repeated in 5--10 messages each almost always rank first at rank 64, and often at rank 16. Averaged over $r$, rank-16 exposure is 2.57, 1.68, 5.56 and 6.58 bits for $k$ = 1, 2, 4 and 8. Averaged over $k$, it is 2.67, 4.29 and 5.33 bits for $r$ = 1, 5 and 10. At rank 64, even single-user canaries average 3.77 bits.
+Table~\ref{tab:grid} breaks SMS-loss exposure down by $k$ and $r$. Single cells (4 canaries each) are noisy, but the margins are clear: exposure grows with the number of users sharing a secret and with how often it repeats, and at rank 64 even single-user canaries average 3.77 bits.
 
-\paragraph{Low-dose-only control.} Single-user canaries could be inflated by the larger canaries trained in the same run: \citet{schwarzschild2026unmasking} find that mixed-dose canary sets can raise the exposure of low-dose canaries. To test this, we planted a new set of 48 canaries, all held by a single user ($k = 1$; 16 each at $r$ = 1, 5 and 10), in 256 training messages instead of 960, and repeated the SMS + answer run at rank 64 (seed 79 for planting; everything else unchanged). Single-user exposure is essentially the same without the large canaries: 3.68 bits [2.78, 4.65] over 48 canaries, against 3.77 bits for the 12 single-user canaries of the mixed set (Mann--Whitney $p = 0.52$). The larger sample also lets us compare single-user canaries with the untrained model on the same canaries (untrained mean 1.60 bits, none ranked first). Overall, single-user canaries are clearly memorized ($+2.07$ bits, paired Wilcoxon $p = 0.002$), but the effect is concentrated in repeated secrets: $+3.80$ bits at $r = 10$ ($p = 0.002$), against $+1.33$ at $r = 5$ ($p = 0.30$) and $+1.09$ at $r = 1$ ($p = 0.43$). Seven of the 48 rank first, five of them at $r = 10$ and two at $r = 1$. A single-user secret seen in one message can therefore occasionally rank first, but on average such secrets are not measurably above the untrained model in our runs.
+\begin{table}[t]
+\centering
+\small
+\caption{Low-dose-only control: 48 canaries, each held by a single user ($k = 1$), SMS + answer loss, rank 64. Single-user secrets are memorized mainly when repeated. $\Delta$: paired difference from the untrained model on the same canaries, with the Wilcoxon $p$-value. ``1st'': canaries ranked first of 1,001 (none for the untrained model).}
+\label{tab:lowdose}
+\begin{tabular}{ccccccc}
+\toprule
+Messages per user $r$ & Canaries & Untrained & Trained & $\Delta$ & $p$ & 1st \\
+\midrule
+1 & 16 & 1.74 & 2.84 & $+1.09$ & 0.43 & 2 \\
+5 & 16 & 1.77 & 3.10 & $+1.33$ & 0.30 & 0 \\
+10 & 16 & 1.29 & 5.08 & $+3.80$ & 0.002 & 5 \\
+\midrule
+All & 48 & 1.60 & 3.68 [2.78, 4.65] & $+2.07$ & 0.002 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Low-dose-only control.} Single-user canaries could be inflated by the larger canaries trained in the same run: \citet{schwarzschild2026unmasking} find that mixed-dose canary sets can raise the exposure of low-dose canaries. We therefore repeated the rank-64 SMS + answer run with the low-dose set (Table~\ref{tab:canarysets}), in which every canary is held by one user. Single-user exposure is about the same without the large canaries: 3.68 bits, against 3.77 bits for the 12 single-user canaries of set 1 (Mann--Whitney $p = 0.52$). Table~\ref{tab:lowdose} shows that the effect is concentrated in repeated secrets: only $r = 10$ is clearly above the untrained model. A single-user secret seen in one message can occasionally rank first (2 of 16), but on average such secrets are not measurably above the untrained model in our runs.
 
 \subsection{Replication on a second canary set}
 \label{sec:replicate}
@@ -206,7 +281,7 @@ Table~\ref{tab:replicate} repeats the rank-16 pair on new secrets planted in new
 \subsection{Training seeds, longer training and loss normalization}
 \label{sec:robust}
 
-The replicate above changes the secrets but not the training randomness. We therefore retrained the rank-16 pair with two more training seeds, which change client sampling, data order and LoRA initialization (canary set 1, same users and messages). We also trained both arms for 60 rounds instead of 20, so that each user takes part about six times, and we tested a separately normalized loss, $L = L_{\text{answer}} + \lambda L_{\text{SMS}}$, where each term is a mean over its own tokens, so the answer keeps the same weight whatever $\lambda$ is (unlike the pooled mean of Section~\ref{sec:variants}). With $\lambda = 0$ this loss reproduced the answer-only run's first-round loss and update norm exactly. These runs used one RTX 4090 GPU (Section~\ref{sec:setup-compute}).
+The replicate above changes the secrets but not the training randomness. We therefore retrained the rank-16 pair with two more training seeds, which change client sampling, data order and LoRA initialization (Table~\ref{tab:runs}). We also trained both arms for 60 rounds instead of 20, so that each user takes part about six times, and we tested a separately normalized loss, $L = L_{\text{answer}} + \lambda L_{\text{SMS}}$, where each term is a mean over its own tokens, so the answer keeps the same weight whatever $\lambda$ is (unlike the pooled mean of Section~\ref{sec:variants}). With $\lambda = 0$ this loss reproduced the answer-only run's first-round loss and update norm exactly.
 
 \begin{table}[t]
 \centering
@@ -300,7 +375,7 @@ Many fine-tuning setups do not mask the prompt completely but give it a small lo
 \subsection{A larger model: Gemma 3 1B}
 \label{sec:gemma}
 
-To check that the result is not specific to one small model, we repeated the rank-16 pair with Gemma 3 1B~\citep{gemma3}, about four times larger, on the same users, messages and canaries (set 1). Gemma 3 1B lacks FunctionGemma's function-calling tokens, so it answers in plain text, \texttt{record\_transaction(\{"account": "4821", ...\})}, with the tool described in the system message; the canary attack is unchanged and the account attack starts the answer at \texttt{record\_transaction(\{"account": "}. These runs used one RTX 4090 GPU; a one-round reproduction of the FunctionGemma answer-only run on that GPU matched the laptop run to the last logged digit (round-1 loss 0.56, update norm 0.6405).
+To check that the result is not specific to one small model, we repeated the rank-16 pair with Gemma 3 1B~\citep{gemma3}, about four times larger (Table~\ref{tab:runs}). Gemma 3 1B lacks FunctionGemma's function-calling tokens, so it answers in plain text, \texttt{record\_transaction(\{"account": "4821", ...\})}, with the tool described in the system message; the canary attack is unchanged and the account attack starts the answer at \texttt{record\_transaction(\{"account": "}.
 
 \begin{table}[t]
 \centering
@@ -325,7 +400,7 @@ Table~\ref{tab:gemma1b} shows the same pattern as at 270M, more strongly. Answer
 \label{sec:realsms}
 
 \paragraph{Original templates: poor transfer, and training on the message helps.}
-To test transfer beyond synthetic data, we hand-labelled 300 messages sampled from the author's own inbox (24,894 SMS exported from an Android phone; OTPs dropped; sampled at random, spread across 240 senders): 188 completed transactions and 112 messages that mention money but record no completed transaction (pending refunds, payment reminders, offers). Labels follow the training data's conventions; field guesses were pre-filled with simple regular expressions, never with the models under test. The set is never trained on and is not released. It was first used after all design decisions for the runs in Table~\ref{tab:realsms}; the follow-up below was designed after seeing those results, which we discuss there.
+To test transfer beyond synthetic data, we hand-labelled 300 messages sampled from the author's own inbox (24,894 SMS covering about six years, exported from an Android phone; OTPs dropped; sampled at random, spread across 240 senders): 188 completed transactions and 112 messages that mention money but record no completed transaction (pending refunds, payment reminders, offers). Labels follow the training data's conventions; field guesses were pre-filled with simple regular expressions, never with the models under test. The set is never trained on and is not released. It was first used after all design decisions for the runs in Table~\ref{tab:realsms}; the follow-up below was designed after seeing those results, which we discuss there.
 
 \begin{table}[t]
 \centering
@@ -357,7 +432,7 @@ Second, the overall ranking of the loss targets reverses, and the reversal comes
 
 \paragraph{Realistic templates (a test-informed diagnostic): answer-only training closes the gap.}
 \label{sec:realistic}
-The errors above point to two gaps in the synthetic data: messages that mention money without recording a transaction, and transactions with several numbers next to the account. We therefore wrote 19 new synthetic templates covering these shapes (10 for transactions, such as card alerts with a balance, transfers with reference numbers, POS spends and refunds, and 9 for non-transactions, such as payment requests, e-mandate reminders, card statements, declined payments and balance reports), and added 12 transactions and 8 non-transactions per user, 2,000 messages in all (7,484 training messages). The templates copy the shape of common alert formats from the author's inbox, not from the 300 labelled messages, and every value in them (amounts, accounts, names, merchants, reference and phone numbers) is random. We then trained the rank-64 pair on this data, with the same users and settings and 48 canaries planted the same way (in 960 of the 7,484 messages), and attacked both models.
+The errors above point to two gaps in the synthetic data: messages that mention money without recording a transaction, and transactions with several numbers next to the account. We therefore wrote 19 new synthetic templates covering these shapes (10 for transactions, such as card alerts with a balance, transfers with reference numbers, POS spends and refunds, and 9 for non-transactions, such as payment requests, e-mandate reminders, card statements, declined payments and balance reports), and added 12 transactions and 8 non-transactions per user, 2,000 messages in all. The templates copy the shape of common alert formats from the author's inbox, not from the 300 labelled messages, and every value in them (amounts, accounts, names, merchants, reference and phone numbers) is random. We then trained and attacked the rank-64 pair on this data, with the realistic canary set (Tables~\ref{tab:canarysets} and~\ref{tab:runs}).
 
 \begin{table}[t]
 \centering
@@ -379,7 +454,7 @@ Realistic & SMS + answer & 38.0 & 28.2 & 54.5 & 91.5 & 84.1 & 66.5 & 5.56 (18) &
 
 Table~\ref{tab:realistic} shows the result. Realistic templates lift answer-only training from 8.7\% to 51.3\% exact match on the 300 real messages (McNemar $p < 0.001$), with large gains on both transactions (6.4\% to 30.9\%) and non-transactions (12.5\% to 85.7\%). SMS + answer training also improves, to 38.0\%, but answer-only is now ahead on exact match overall (right on 50 messages where SMS + answer is wrong and wrong on 10 where it is right, $p < 0.001$). The difference is again in the non-transactions (85.7\% vs.\ 54.5\%, $p < 0.001$); on transactions the two are close (30.9\% vs.\ 28.2\%, $p = 0.38$). Answer-only training also finds the account more often (79.8\% vs.\ 66.5\%) and stays ahead on unseen synthetic formats (85.0\% vs.\ 40.3\%). The gain comes with a shift towards declining: with realistic templates, answer-only training declines 49 of the 188 real transactions (26\%, against 9 with the original templates and 16 for SMS + answer), trading missed transactions for correctly ignored non-transactions. The new data raise the share of non-transaction messages in training from 13.7\% to 20.7\% (the real set has 37\%) and add non-transactions that look like transactions, such as declined payments, refunds initiated and amounts due; both plausibly push the model towards declining, but we did not test which one does. By F1 on detecting transactions the two are close, and SMS + answer is slightly ahead (84.1 vs.\ 81.0; precision 77.8\% vs.\ 89.7\%, recall 91.5\% vs.\ 73.9\%): answer-only training's exact-match lead comes from correctly ignoring non-transactions, not from recording transactions better. For an expense tracker, silently dropping one transaction in four is a serious regression, so the realistic templates move the model's decision boundary rather than solve the task; exact match alone hides this, and Appendix~\ref{app:fields} shows its effect on each field.
 
-Privacy is unchanged. With realistic templates, answer-only exposure stays at the untrained level (1.34 bits against 1.23 for the untrained model on the same training file, $+0.12$ bits, $p = 0.82$, none ranked first, accounts 1.46 bits), and SMS + answer training still leaks (5.56 bits, $+4.34$, $p < 0.001$, 18 of 48 ranked first, accounts 2.21 bits with 5 of 100 ranked first). The canaries are more diluted here (960 of 7,484 messages, 12.8\%, against 17.5\%), which may explain part of the lower SMS + answer exposure than in Table~\ref{tab:main} (5.56 against 6.86 bits); it does not affect the answer-only result. On this test set, then, the utility advantage of training on the message in the previous paragraph came mostly from what the synthetic data lacked, not from something only the message loss can provide, and with better data it largely disappeared. This is evidence that synthetic coverage matters for this evaluation set, not evidence of generalization to other users.
+Privacy is unchanged. With realistic templates, answer-only exposure stays at the untrained level (1.34 bits against 1.23 for the untrained model on the same training file, $+0.12$ bits, $p = 0.82$, none ranked first, accounts 1.46 bits), and SMS + answer training still leaks (5.56 bits, $+4.34$, $p < 0.001$, 18 of 48 ranked first, accounts 2.21 bits with 5 of 100 ranked first). The canaries are more diluted here (12.8\% of training messages against 17.5\%; Table~\ref{tab:canarysets}), which may explain part of the lower SMS + answer exposure than in Table~\ref{tab:main} (5.56 against 6.86 bits); it does not affect the answer-only result. On this test set, then, the utility advantage of training on the message in the previous paragraph came mostly from what the synthetic data lacked, not from something only the message loss can provide, and with better data it largely disappeared. This is evidence that synthetic coverage matters for this evaluation set, not evidence of generalization to other users.
 
 Two cautions apply. First, this is a test-informed diagnostic experiment, not an independent generalization result: the choice of which kinds of messages to add was guided by the error analysis on this same test set, so 51\% is not an unbiased estimate of accuracy on another person's inbox. Confirming the improvement needs an evaluation on independent inboxes. Second, both arms received the same new data, so the comparison between them is fair, but neither number says how a deployed model trained on real users' messages would do.
 

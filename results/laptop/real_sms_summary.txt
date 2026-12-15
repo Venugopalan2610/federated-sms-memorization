@@ -1,0 +1,7 @@
+Real-SMS test: 300 hand-labelled SMS from the author's inbox (188 transactions, 112 not), 270M FunctionGemma runs, greedy.
+strict EM / lenient-merchant EM:
+untrained 0.000/0.000; answer_r16 0.087/0.143; answer_r64 0.087/0.170; sms_r4 0.137/0.153; sms_r16 0.150/0.220; sms_r64 0.243/0.333; smsw01_r64 0.257/0.313; clip 0.153/0.207; dp0005 0.157/0.217; dp002 0.157/0.203
+McNemar: answer_r64 vs sms_r64 51 vs 4 p<0.001; answer_r64 vs smsw01_r64 57 vs 6 p<0.001; answer_r16 vs sms_r16 31 vs 12 p=0.005; sms_r64 vs smsw01_r64 15 vs 11 p=0.56
+non-transactions called transactions: answer_r16 93/112, answer_r64 98/112, sms_r64 63/112, smsw01_r64 50/112
+field acc (answer_r16): decision .670 account .426 amount .968 balance .973 merchant .160 type .660; (sms_r64): decision .753 account .649 amount .942 balance .989 merchant .197 type .606
+account errors answer_r16: 54 label=masked account, model picked other number; 50 label none, model digits not a masked account; 4 unclear; 0 where model found masked account label missed

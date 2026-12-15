@@ -1,0 +1,14 @@
+{
+ "run_name": "sms_r64_v2",
+ "train_file": "data/train_canaries_v2.jsonl",
+ "canaries_file": "data/canaries_v2.json",
+ "loss_on": "sms_and_answer",
+ "sms_loss_weight": 1.0,
+ "lora_rank": 64,
+ "rounds": 20,
+ "seed": 0,
+ "gradient_checkpointing": true,
+ "loss_chunk": 32,
+ "dp_clip": 0.0,
+ "dp_noise": 0.0
+}

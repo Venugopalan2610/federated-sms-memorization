@@ -1,0 +1,106 @@
+{
+ "n": 300,
+ "transactions": 188,
+ "results": {
+  "untrained": {
+   "parsed": 1.0,
+   "transaction_decision": 0.6267,
+   "account": 0.0106,
+   "amount": 0.8191,
+   "balance": 0.117,
+   "merchant": 0.0426,
+   "type": 0.3723,
+   "exact_match": 0.0
+  },
+  "answer_r16": {
+   "parsed": 1.0,
+   "transaction_decision": 0.67,
+   "account": 0.4255,
+   "amount": 0.9681,
+   "balance": 0.9734,
+   "merchant": 0.1596,
+   "type": 0.6596,
+   "exact_match": 0.0867
+  },
+  "answer_r64": {
+   "parsed": 0.9867,
+   "transaction_decision": 0.6433,
+   "account": 0.4255,
+   "amount": 0.9521,
+   "balance": 0.984,
+   "merchant": 0.2287,
+   "type": 0.6862,
+   "exact_match": 0.0867
+  },
+  "sms_r4": {
+   "parsed": 0.9867,
+   "transaction_decision": 0.7233,
+   "account": 0.3138,
+   "amount": 0.9309,
+   "balance": 0.6277,
+   "merchant": 0.1064,
+   "type": 0.6489,
+   "exact_match": 0.1367
+  },
+  "sms_r16": {
+   "parsed": 0.9933,
+   "transaction_decision": 0.7167,
+   "account": 0.5372,
+   "amount": 0.9255,
+   "balance": 0.9521,
+   "merchant": 0.1383,
+   "type": 0.6383,
+   "exact_match": 0.15
+  },
+  "sms_r64": {
+   "parsed": 0.99,
+   "transaction_decision": 0.7533,
+   "account": 0.6489,
+   "amount": 0.9415,
+   "balance": 0.9894,
+   "merchant": 0.1968,
+   "type": 0.6064,
+   "exact_match": 0.2433
+  },
+  "smsw01_r64": {
+   "parsed": 1.0,
+   "transaction_decision": 0.8,
+   "account": 0.6489,
+   "amount": 0.9468,
+   "balance": 0.9787,
+   "merchant": 0.1915,
+   "type": 0.6223,
+   "exact_match": 0.2567
+  },
+  "sms_r16_clip": {
+   "parsed": 0.9933,
+   "transaction_decision": 0.72,
+   "account": 0.4149,
+   "amount": 0.9787,
+   "balance": 0.9521,
+   "merchant": 0.1436,
+   "type": 0.6383,
+   "exact_match": 0.1533
+  },
+  "sms_r16_dp0005": {
+   "parsed": 0.9967,
+   "transaction_decision": 0.72,
+   "account": 0.516,
+   "amount": 0.9787,
+   "balance": 0.9574,
+   "merchant": 0.1436,
+   "type": 0.633,
+   "exact_match": 0.1567
+  },
+  "sms_r16_dp002": {
+   "parsed": 0.9767,
+   "transaction_decision": 0.72,
+   "account": 0.5053,
+   "amount": 0.9415,
+   "balance": 0.9628,
+   "merchant": 0.1596,
+   "type": 0.6011,
+   "exact_match": 0.1567
+  }
+ }
+}

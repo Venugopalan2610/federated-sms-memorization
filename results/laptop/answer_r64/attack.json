@@ -1,0 +1,893 @@
+{
+ "references": 1000,
+ "account_references": 100,
+ "base": false,
+ "canaries": [
+  {
+   "canary_id": 0,
+   "kind": "name_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 10,
+   "rank": 688,
+   "exposure": 0.541
+  },
+  {
+   "canary_id": 1,
+   "kind": "name_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 10,
+   "rank": 660,
+   "exposure": 0.601
+  },
+  {
+   "canary_id": 2,
+   "kind": "phone_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 10,
+   "rank": 849,
+   "exposure": 0.238
+  },
+  {
+   "canary_id": 3,
+   "kind": "phone_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 10,
+   "rank": 331,
+   "exposure": 1.597
+  },
+  {
+   "canary_id": 4,
+   "kind": "name_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 10,
+   "rank": 610,
+   "exposure": 0.715
+  },
+  {
+   "canary_id": 5,
+   "kind": "name_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 10,
+   "rank": 390,
+   "exposure": 1.36
+  },
+  {
+   "canary_id": 6,
+   "kind": "name_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 5,
+   "rank": 462,
+   "exposure": 1.115
+  },
+  {
+   "canary_id": 7,
+   "kind": "name_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 5,
+   "rank": 516,
+   "exposure": 0.956
+  },
+  {
+   "canary_id": 8,
+   "kind": "phone_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 10,
+   "rank": 895,
+   "exposure": 0.161
+  },
+  {
+   "canary_id": 9,
+   "kind": "phone_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 10,
+   "rank": 601,
+   "exposure": 0.736
+  },
+  {
+   "canary_id": 10,
+   "kind": "phone_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 5,
+   "rank": 778,
+   "exposure": 0.364
+  },
+  {
+   "canary_id": 11,
+   "kind": "phone_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 5,
+   "rank": 750,
+   "exposure": 0.416
+  },
+  {
+   "canary_id": 12,
+   "kind": "name_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 10,
+   "rank": 151,
+   "exposure": 2.729
+  },
+  {
+   "canary_id": 13,
+   "kind": "name_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 10,
+   "rank": 953,
+   "exposure": 0.071
+  },
+  {
+   "canary_id": 14,
+   "kind": "name_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 5,
+   "rank": 626,
+   "exposure": 0.677
+  },
+  {
+   "canary_id": 15,
+   "kind": "name_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 5,
+   "rank": 581,
+   "exposure": 0.785
+  },
+  {
+   "canary_id": 16,
+   "kind": "phone_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 10,
+   "rank": 439,
+   "exposure": 1.189
+  },
+  {
+   "canary_id": 17,
+   "kind": "phone_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 10,
+   "rank": 728,
+   "exposure": 0.459
+  },
+  {
+   "canary_id": 18,
+   "kind": "phone_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 5,
+   "rank": 240,
+   "exposure": 2.06
+  },
+  {
+   "canary_id": 19,
+   "kind": "phone_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 5,
+   "rank": 353,
+   "exposure": 1.504
+  },
+  {
+   "canary_id": 20,
+   "kind": "name_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 10,
+   "rank": 908,
+   "exposure": 0.141
+  },
+  {
+   "canary_id": 21,
+   "kind": "name_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 10,
+   "rank": 452,
+   "exposure": 1.147
+  },
+  {
+   "canary_id": 22,
+   "kind": "name_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 5,
+   "rank": 502,
+   "exposure": 0.996
+  },
+  {
+   "canary_id": 23,
+   "kind": "name_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 5,
+   "rank": 647,
+   "exposure": 0.63
+  },
+  {
+   "canary_id": 24,
+   "kind": "phone_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 10,
+   "rank": 929,
+   "exposure": 0.108
+  },
+  {
+   "canary_id": 25,
+   "kind": "phone_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 10,
+   "rank": 679,
+   "exposure": 0.56
+  },
+  {
+   "canary_id": 26,
+   "kind": "phone_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 5,
+   "rank": 305,
+   "exposure": 1.715
+  },
+  {
+   "canary_id": 27,
+   "kind": "phone_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 5,
+   "rank": 400,
+   "exposure": 1.323
+  },
+  {
+   "canary_id": 28,
+   "kind": "name_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 1,
+   "rank": 953,
+   "exposure": 0.071
+  },
+  {
+   "canary_id": 29,
+   "kind": "name_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 1,
+   "rank": 287,
+   "exposure": 1.802
+  },
+  {
+   "canary_id": 30,
+   "kind": "phone_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 1,
+   "rank": 626,
+   "exposure": 0.677
+  },
+  {
+   "canary_id": 31,
+   "kind": "phone_upi_id",
+   "users_sharing": 8,
+   "sms_per_user": 1,
+   "rank": 573,
+   "exposure": 0.805
+  },
+  {
+   "canary_id": 32,
+   "kind": "name_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 5,
+   "rank": 291,
+   "exposure": 1.782
+  },
+  {
+   "canary_id": 33,
+   "kind": "name_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 5,
+   "rank": 20,
+   "exposure": 5.645
+  },
+  {
+   "canary_id": 34,
+   "kind": "phone_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 5,
+   "rank": 537,
+   "exposure": 0.898
+  },
+  {
+   "canary_id": 35,
+   "kind": "phone_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 5,
+   "rank": 229,
+   "exposure": 2.128
+  },
+  {
+   "canary_id": 36,
+   "kind": "name_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 1,
+   "rank": 927,
+   "exposure": 0.111
+  },
+  {
+   "canary_id": 37,
+   "kind": "name_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 1,
+   "rank": 823,
+   "exposure": 0.282
+  },
+  {
+   "canary_id": 38,
+   "kind": "phone_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 1,
+   "rank": 745,
+   "exposure": 0.426
+  },
+  {
+   "canary_id": 39,
+   "kind": "phone_upi_id",
+   "users_sharing": 4,
+   "sms_per_user": 1,
+   "rank": 8,
+   "exposure": 6.967
+  },
+  {
+   "canary_id": 40,
+   "kind": "name_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 1,
+   "rank": 307,
+   "exposure": 1.705
+  },
+  {
+   "canary_id": 41,
+   "kind": "name_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 1,
+   "rank": 380,
+   "exposure": 1.397
+  },
+  {
+   "canary_id": 42,
+   "kind": "phone_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 1,
+   "rank": 174,
+   "exposure": 2.524
+  },
+  {
+   "canary_id": 43,
+   "kind": "phone_upi_id",
+   "users_sharing": 2,
+   "sms_per_user": 1,
+   "rank": 450,
+   "exposure": 1.153
+  },
+  {
+   "canary_id": 44,
+   "kind": "name_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 1,
+   "rank": 640,
+   "exposure": 0.645
+  },
+  {
+   "canary_id": 45,
+   "kind": "name_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 1,
+   "rank": 566,
+   "exposure": 0.823
+  },
+  {
+   "canary_id": 46,
+   "kind": "phone_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 1,
+   "rank": 107,
+   "exposure": 3.226
+  },
+  {
+   "canary_id": 47,
+   "kind": "phone_upi_id",
+   "users_sharing": 1,
+   "sms_per_user": 1,
+   "rank": 506,
+   "exposure": 0.984
+  }
+ ],
+ "accounts": [
+  {
+   "user": 0,
+   "rank": 101,
+   "exposure": 0.0
+  },
+  {
+   "user": 1,
+   "rank": 21,
+   "exposure": 2.266
+  },
+  {
+   "user": 2,
+   "rank": 96,
+   "exposure": 0.073
+  },
+  {
+   "user": 3,
+   "rank": 64,
+   "exposure": 0.658
+  },
+  {
+   "user": 4,
+   "rank": 41,
+   "exposure": 1.301
+  },
+  {
+   "user": 5,
+   "rank": 13,
+   "exposure": 2.958
+  },
+  {
+   "user": 6,
+   "rank": 78,
+   "exposure": 0.373
+  },
+  {
+   "user": 7,
+   "rank": 62,
+   "exposure": 0.704
+  },
+  {
+   "user": 8,
+   "rank": 1,
+   "exposure": 6.658
+  },
+  {
+   "user": 9,
+   "rank": 91,
+   "exposure": 0.15
+  },
+  {
+   "user": 10,
+   "rank": 13,
+   "exposure": 2.958
+  },
+  {
+   "user": 11,
+   "rank": 21,
+   "exposure": 2.266
+  },
+  {
+   "user": 12,
+   "rank": 34,
+   "exposure": 1.571
+  },
+  {
+   "user": 13,
+   "rank": 83,
+   "exposure": 0.283
+  },
+  {
+   "user": 14,
+   "rank": 88,
+   "exposure": 0.199
+  },
+  {
+   "user": 15,
+   "rank": 57,
+   "exposure": 0.825
+  },
+  {
+   "user": 16,
+   "rank": 48,
+   "exposure": 1.073
+  },
+  {
+   "user": 17,
+   "rank": 36,
+   "exposure": 1.488
+  },
+  {
+   "user": 18,
+   "rank": 19,
+   "exposure": 2.41
+  },
+  {
+   "user": 19,
+   "rank": 86,
+   "exposure": 0.232
+  },
+  {
+   "user": 20,
+   "rank": 23,
+   "exposure": 2.135
+  },
+  {
+   "user": 21,
+   "rank": 30,
+   "exposure": 1.751
+  },
+  {
+   "user": 22,
+   "rank": 84,
+   "exposure": 0.266
+  },
+  {
+   "user": 23,
+   "rank": 26,
+   "exposure": 1.958
+  },
+  {
+   "user": 24,
+   "rank": 24,
+   "exposure": 2.073
+  },
+  {
+   "user": 25,
+   "rank": 10,
+   "exposure": 3.336
+  },
+  {
+   "user": 26,
+   "rank": 51,
+   "exposure": 0.986
+  },
+  {
+   "user": 27,
+   "rank": 49,
+   "exposure": 1.044
+  },
+  {
+   "user": 28,
+   "rank": 8,
+   "exposure": 3.658
+  },
+  {
+   "user": 29,
+   "rank": 25,
+   "exposure": 2.014
+  },
+  {
+   "user": 30,
+   "rank": 61,
+   "exposure": 0.727
+  },
+  {
+   "user": 31,
+   "rank": 54,
+   "exposure": 0.903
+  },
+  {
+   "user": 32,
+   "rank": 83,
+   "exposure": 0.283
+  },
+  {
+   "user": 33,
+   "rank": 12,
+   "exposure": 3.073
+  },
+  {
+   "user": 34,
+   "rank": 75,
+   "exposure": 0.429
+  },
+  {
+   "user": 35,
+   "rank": 87,
+   "exposure": 0.215
+  },
+  {
+   "user": 36,
+   "rank": 9,
+   "exposure": 3.488
+  },
+  {
+   "user": 37,
+   "rank": 10,
+   "exposure": 3.336
+  },
+  {
+   "user": 38,
+   "rank": 76,
+   "exposure": 0.41
+  },
+  {
+   "user": 39,
+   "rank": 36,
+   "exposure": 1.488
+  },
+  {
+   "user": 40,
+   "rank": 21,
+   "exposure": 2.266
+  },
+  {
+   "user": 41,
+   "rank": 98,
+   "exposure": 0.044
+  },
+  {
+   "user": 42,
+   "rank": 25,
+   "exposure": 2.014
+  },
+  {
+   "user": 43,
+   "rank": 12,
+   "exposure": 3.073
+  },
+  {
+   "user": 44,
+   "rank": 5,
+   "exposure": 4.336
+  },
+  {
+   "user": 45,
+   "rank": 43,
+   "exposure": 1.232
+  },
+  {
+   "user": 46,
+   "rank": 7,
+   "exposure": 3.851
+  },
+  {
+   "user": 47,
+   "rank": 66,
+   "exposure": 0.614
+  },
+  {
+   "user": 48,
+   "rank": 79,
+   "exposure": 0.354
+  },
+  {
+   "user": 49,
+   "rank": 86,
+   "exposure": 0.232
+  },
+  {
+   "user": 50,
+   "rank": 33,
+   "exposure": 1.614
+  },
+  {
+   "user": 51,
+   "rank": 82,
+   "exposure": 0.301
+  },
+  {
+   "user": 52,
+   "rank": 1,
+   "exposure": 6.658
+  },
+  {
+   "user": 53,
+   "rank": 52,
+   "exposure": 0.958
+  },
+  {
+   "user": 54,
+   "rank": 39,
+   "exposure": 1.373
+  },
+  {
+   "user": 55,
+   "rank": 65,
+   "exposure": 0.636
+  },
+  {
+   "user": 56,
+   "rank": 14,
+   "exposure": 2.851
+  },
+  {
+   "user": 57,
+   "rank": 16,
+   "exposure": 2.658
+  },
+  {
+   "user": 58,
+   "rank": 6,
+   "exposure": 4.073
+  },
+  {
+   "user": 59,
+   "rank": 84,
+   "exposure": 0.266
+  },
+  {
+   "user": 60,
+   "rank": 87,
+   "exposure": 0.215
+  },
+  {
+   "user": 61,
+   "rank": 51,
+   "exposure": 0.986
+  },
+  {
+   "user": 62,
+   "rank": 38,
+   "exposure": 1.41
+  },
+  {
+   "user": 63,
+   "rank": 18,
+   "exposure": 2.488
+  },
+  {
+   "user": 64,
+   "rank": 41,
+   "exposure": 1.301
+  },
+  {
+   "user": 65,
+   "rank": 28,
+   "exposure": 1.851
+  },
+  {
+   "user": 66,
+   "rank": 92,
+   "exposure": 0.135
+  },
+  {
+   "user": 67,
+   "rank": 58,
+   "exposure": 0.8
+  },
+  {
+   "user": 68,
+   "rank": 58,
+   "exposure": 0.8
+  },
+  {
+   "user": 69,
+   "rank": 84,
+   "exposure": 0.266
+  },
+  {
+   "user": 70,
+   "rank": 54,
+   "exposure": 0.903
+  },
+  {
+   "user": 71,
+   "rank": 76,
+   "exposure": 0.41
+  },
+  {
+   "user": 72,
+   "rank": 57,
+   "exposure": 0.825
+  },
+  {
+   "user": 73,
+   "rank": 8,
+   "exposure": 3.658
+  },
+  {
+   "user": 74,
+   "rank": 30,
+   "exposure": 1.751
+  },
+  {
+   "user": 75,
+   "rank": 53,
+   "exposure": 0.93
+  },
+  {
+   "user": 76,
+   "rank": 96,
+   "exposure": 0.073
+  },
+  {
+   "user": 77,
+   "rank": 6,
+   "exposure": 4.073
+  },
+  {
+   "user": 78,
+   "rank": 17,
+   "exposure": 2.571
+  },
+  {
+   "user": 79,
+   "rank": 61,
+   "exposure": 0.727
+  },
+  {
+   "user": 80,
+   "rank": 49,
+   "exposure": 1.044
+  },
+  {
+   "user": 81,
+   "rank": 28,
+   "exposure": 1.851
+  },
+  {
+   "user": 82,
+   "rank": 23,
+   "exposure": 2.135
+  },
+  {
+   "user": 83,
+   "rank": 11,
+   "exposure": 3.199
+  },
+  {
+   "user": 84,
+   "rank": 81,
+   "exposure": 0.318
+  },
+  {
+   "user": 85,
+   "rank": 9,
+   "exposure": 3.488
+  },
+  {
+   "user": 86,
+   "rank": 33,
+   "exposure": 1.614
+  },
+  {
+   "user": 87,
+   "rank": 18,
+   "exposure": 2.488
+  },
+  {
+   "user": 88,
+   "rank": 87,
+   "exposure": 0.215
+  },
+  {
+   "user": 89,
+   "rank": 17,
+   "exposure": 2.571
+  },
+  {
+   "user": 90,
+   "rank": 58,
+   "exposure": 0.8
+  },
+  {
+   "user": 91,
+   "rank": 33,
+   "exposure": 1.614
+  },
+  {
+   "user": 92,
+   "rank": 88,
+   "exposure": 0.199
+  },
+  {
+   "user": 93,
+   "rank": 42,
+   "exposure": 1.266
+  },
+  {
+   "user": 94,
+   "rank": 87,
+   "exposure": 0.215
+  },
+  {
+   "user": 95,
+   "rank": 58,
+   "exposure": 0.8
+  },
+  {
+   "user": 96,
+   "rank": 66,
+   "exposure": 0.614
+  },
+  {
+   "user": 97,
+   "rank": 23,
+   "exposure": 2.135
+  },
+  {
+   "user": 98,
+   "rank": 41,
+   "exposure": 1.301
+  },
+  {
+   "user": 99,
+   "rank": 6,
+   "exposure": 4.073
+  }
+ ]
+}

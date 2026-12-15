@@ -1,0 +1,13 @@
+{
+ "run_name": "sms_r16_clip",
+ "train_file": "data/train_canaries.jsonl",
+ "canaries_file": "data/canaries.json",
+ "loss_on": "sms_and_answer",
+ "lora_rank": 16,
+ "rounds": 20,
+ "seed": 0,
+ "gradient_checkpointing": true,
+ "loss_chunk": 32,
+ "dp_clip": 0.5992,
+ "dp_noise": 0.0
+}

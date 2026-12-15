@@ -1,0 +1,9 @@
+# Versions used for the GPU runs (Python 3.12, CUDA 12.8). The laptop runs used PyTorch's Metal
+# backend on an Apple M5 with the same scripts.
+torch==2.8.0
+transformers==5.27.1
+peft==0.22.0
+datasets==5.2.0
+scipy
+matplotlib
+dp_accounting==0.7.0

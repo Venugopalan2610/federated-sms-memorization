@@ -1,0 +1,26 @@
+{
+ "n": 300,
+ "transactions": 188,
+ "results": {
+  "answer_r64_v2": {
+   "parsed": 1.0,
+   "transaction_decision": 0.7833,
+   "account": 0.7979,
+   "amount": 0.7394,
+   "balance": 0.9309,
+   "merchant": 0.3883,
+   "type": 0.6064,
+   "exact_match": 0.5133
+  },
+  "sms_r64_v2": {
+   "parsed": 0.9833,
+   "transaction_decision": 0.7767,
+   "account": 0.6649,
+   "amount": 0.9149,
+   "balance": 0.9574,
+   "merchant": 0.3404,
+   "type": 0.6489,
+   "exact_match": 0.38
+  }
+ }
+}

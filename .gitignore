@@ -1,0 +1,21 @@
+# Real SMS from a phone: private, never commit or upload
+private_sms/
+
+# Synthetic data: download from Hugging Face or rebuild with the scripts (see README)
+data/
+
+# Training outputs (adapter weights, predictions, logs). Summaries live in results/.
+runs/
+
+__pycache__/
+*.pt
+.DS_Store
+
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out

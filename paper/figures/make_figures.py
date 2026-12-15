@@ -58,8 +58,8 @@ fig.savefig("figures/exposure_by_k.png", dpi=200)
 rows = [
     ("sms_r16", "SMS loss, no defence", ORANGE),
     ("sms_r16_clip", "SMS loss + clipping", ORANGE),
-    ("sms_r16_dp0005", "SMS loss + clip + noise 0.005", ORANGE),
-    ("sms_r16_dp002", "SMS loss + clip + noise 0.02", ORANGE),
+    ("sms_r16_dp0005", "SMS loss + clip + noise z=0.005\n(empirical, no formal DP)", ORANGE),
+    ("sms_r16_dp002", "SMS loss + clip + noise z=0.02\n(empirical, no formal DP)", ORANGE),
     ("answer_r16", "answer-only loss", BLUE),
 ]
 labels = [label for _, label, _ in rows][::-1]
@@ -67,7 +67,7 @@ colors = [color for _, _, color in rows][::-1]
 exposure = [numbers[run]["mean"] for run, _, _ in rows][::-1]
 accuracy = [100 * numbers[run]["unseen"]["exact_match"] for run, _, _ in rows][::-1]
 y = range(len(rows))
-fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.1), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6), sharey=True)
 axes[0].barh(y, exposure, color=colors, height=0.6)
 axes[0].axvline(CHANCE, color=GRAY, linestyle=":", linewidth=1)
 axes[0].text(CHANCE + 0.08, 4.42, "chance", color=GRAY, fontsize=7)

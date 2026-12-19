@@ -32,6 +32,7 @@ more extractable than before training; if it also covers the message text, they 
 | `run_gpu.sh` | The seed / 60-round / normalization runs we ran on a GPU |
 | `results/` | Per-run settings, training logs and attack results (no weights) |
 | `paper/` | LaTeX source, figure script, privacy-accountant script |
+| `paper/accountant/epsilon_projection.py` | Projected user-level ε for DP-FedAvg at national-scale cohorts (the projection table in the Discussion) |
 
 The scripts are deliberately plain: each one reads files, does one thing, and writes files.
 

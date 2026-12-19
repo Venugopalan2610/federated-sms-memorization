@@ -4,6 +4,7 @@ Code, synthetic data and results for the paper
 **"Train on the Answer, Not the Message: Memorization in Federated On-Device SMS Parsers"**
 (Venugopalan Iyengar, 2026). The LaTeX source is in [`paper/`](paper/).
 
+- **Paper (PDF): [paper/paper.pdf](paper/paper.pdf)**
 - Data: [huggingface.co/datasets/Venugopalan2610/federated-sms-memorization-data](https://huggingface.co/datasets/Venugopalan2610/federated-sms-memorization-data)
 - Trained LoRA adapters: [huggingface.co/Venugopalan2610/federated-sms-memorization-adapters](https://huggingface.co/Venugopalan2610/federated-sms-memorization-adapters)
 
